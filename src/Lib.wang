@@ -1,0 +1,62 @@
+// Typed bindings to trusted VM primitives, no raw pointers or external ABI.
+pub fn Get(data:json) -> json { return Sys.ServiceGet(data); }
+pub fn Set(data:json) -> json { return Sys.ServiceSet(data); }
+pub fn Acquire(data:json) -> json { return Sys.ServiceAcquire(data); }
+pub fn Release(data:json) -> json { return Sys.ServiceRelease(data); }
+pub fn Parse(data:json) -> json { return Sys.ServiceParse(data); }
+pub fn Int(data:json) -> json { return Sys.ServiceInt(data); }
+pub fn Env(data:json) -> json { return Sys.ServiceEnv(data); }
+pub fn Dotenv(data:json) -> json { return Sys.ServiceDotenv(data); }
+pub fn Json(data:json) -> json { return Sys.ServiceJson(data); }
+pub fn Canonical(data:json) -> json { return Sys.ServiceCanonical(data); }
+pub fn Stat(data:json) -> json { return Sys.ServiceStat(data); }
+pub fn Mkdir(data:json) -> json { return Sys.ServiceMkdir(data); }
+pub fn Rmdir(data:json) -> json { return Sys.ServiceRmdir(data); }
+pub fn Unlink(data:json) -> json { return Sys.ServiceUnlink(data); }
+pub fn Link(data:json) -> json { return Sys.ServiceLink(data); }
+pub fn Rename(data:json) -> json { return Sys.ServiceRename(data); }
+pub fn Dir(data:json) -> json { return Sys.ServiceDir(data); }
+pub fn Next(data:json) -> json { return Sys.ServiceNext(data); }
+pub fn Watch(data:json) -> json { return Sys.ServiceWatch(data); }
+pub fn Unwatch(data:json) -> json { return Sys.ServiceUnwatch(data); }
+pub fn Events(data:json) -> json { return Sys.ServiceEvents(data); }
+pub fn Exec(data:json) -> json { return Sys.ServiceExec(data); }
+pub fn Secret(data:json) -> json { return Sys.ServiceSecret(data); }
+pub fn Random(data:json) -> json { return Sys.ServiceRandom(data); }
+pub fn Hex(data:json) -> json { return Sys.ServiceHex(data); }
+pub fn Base64(data:json) -> json { return Sys.ServiceBase64(data); }
+pub fn Decode(data:json) -> json { return Sys.ServiceDecode(data); }
+pub fn Hmac(data:json) -> json { return Sys.ServiceHmac(data); }
+pub fn Sign(data:json) -> json { return Sys.ServiceSign(data); }
+pub fn Equal(data:json) -> json { return Sys.ServiceEqual(data); }
+pub fn Scrypt(data:json) -> json { return Sys.ServiceScrypt(data); }
+pub fn Sha(data:json) -> json { return Sys.ServiceSha(data); }
+pub fn Zip(data:json) -> json { return Sys.ServiceZip(data); }
+
+pub fn WithValue(key:string,value:json) -> json {
+    let d=Json.Object();
+    Json.Set(d,"key",Json.FromString(key));
+    Json.Set(d,"value",value);
+    return d;
+}
+pub fn ResolveWithin(root:string,relative:string) -> json {
+    if (relative=="" || relative.Contains("\\") || relative.StartsWith("/") || relative.Contains(":")) { return Json.Null(); }
+    let parts=relative.Split("/");
+    for i in 0..parts.Len() {
+        let part=parts.Get(i);
+        if(part==""||part=="."||part==".."){return Json.Null();}
+    }
+    let path=root+"/"+relative;
+    let actual=Canonical(Json.FromString(path));
+    if(Json.AsString(actual)!=path){return Json.Null();}
+    return actual;
+}
+pub fn Run(program:string,args:json,timeoutMs:int64,workTemp:string) -> json {
+    if (program=="" || Json.Type(args)!="array" || timeoutMs<1){return Json.Null();}
+    let data=Json.Object();
+    Json.Set(data,"bin",Json.FromString(program));
+    Json.Set(data,"args",args);
+    Json.Set(data,"timeout",Json.FromI64(timeoutMs));
+    Json.Set(data,"tmp",Json.FromString(workTemp));
+    return Exec(data);
+}

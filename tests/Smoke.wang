@@ -1,0 +1,14 @@
+import "../src/Lib.wang" as service;
+fn main(){
+    AssertEq(Json.Type(service.ResolveWithin(".","../x")),"null");
+    AssertEq(Json.Type(service.Run("",Json.Array(),1000,".")),"null");
+    let root=Json.AsString(service.Canonical(Json.FromString(".")));
+    AssertEq(Json.AsString(service.ResolveWithin(root,"wang.toml")),root+"/wang.toml");
+    AssertEq(Json.Type(service.Parse(Json.FromString("bad"))),"null");
+    let key=Json.FromString("workers");
+    let slot=service.WithValue("workers",Json.FromI64(1));
+    Assert(Json.AsBool(service.Acquire(slot)));
+    Assert(!Json.AsBool(service.Acquire(slot)));
+    Assert(Json.AsBool(service.Release(key)));
+    Io.Println("service ok");
+}
