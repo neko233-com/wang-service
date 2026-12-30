@@ -34,26 +34,26 @@ pub fn Sha(data:json) -> json { return Sys.ServiceSha(data); }
 pub fn Zip(data:json) -> json { return Sys.ServiceZip(data); }
 
 pub fn WithValue(key:string,value:json) -> json {
-    let d=Json.Object();
+    var d=Json.Object();
     Json.Set(d,"key",Json.FromString(key));
     Json.Set(d,"value",value);
     return d;
 }
 pub fn ResolveWithin(root:string,relative:string) -> json {
     if (relative=="" || relative.Contains("\\") || relative.StartsWith("/") || relative.Contains(":")) { return Json.Null(); }
-    let parts=relative.Split("/");
+    const parts=relative.Split("/");
     for i in 0..parts.Len() {
-        let part=parts.Get(i);
+        const part=parts.Get(i);
         if(part==""||part=="."||part==".."){return Json.Null();}
     }
-    let path=root+"/"+relative;
-    let actual=Canonical(Json.FromString(path));
+    const path=root+"/"+relative;
+    const actual=Canonical(Json.FromString(path));
     if(Json.AsString(actual)!=path){return Json.Null();}
     return actual;
 }
 pub fn Run(program:string,args:json,timeoutMs:int64,workTemp:string) -> json {
     if (program=="" || Json.Type(args)!="array" || timeoutMs<1){return Json.Null();}
-    let data=Json.Object();
+    var data=Json.Object();
     Json.Set(data,"bin",Json.FromString(program));
     Json.Set(data,"args",args);
     Json.Set(data,"timeout",Json.FromI64(timeoutMs));

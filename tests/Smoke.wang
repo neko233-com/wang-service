@@ -1,14 +1,14 @@
-import "../src/Lib.wang" as service;
+import "../src/Lib.wang" as Service;
 fn main(){
-    AssertEq(Json.Type(service.ResolveWithin(".","../x")),"null");
-    AssertEq(Json.Type(service.Run("",Json.Array(),1000,".")),"null");
-    let root=Json.AsString(service.Canonical(Json.FromString(".")));
-    AssertEq(Json.AsString(service.ResolveWithin(root,"wang.toml")),root+"/wang.toml");
-    AssertEq(Json.Type(service.Parse(Json.FromString("bad"))),"null");
-    let key=Json.FromString("workers");
-    let slot=service.WithValue("workers",Json.FromI64(1));
-    Assert(Json.AsBool(service.Acquire(slot)));
-    Assert(!Json.AsBool(service.Acquire(slot)));
-    Assert(Json.AsBool(service.Release(key)));
+    AssertEq(Json.Type(Service.ResolveWithin(".","../x")),"null");
+    AssertEq(Json.Type(Service.Run("",Json.Array(),1000,".")),"null");
+    const root=Json.AsString(Service.Canonical(Json.FromString(".")));
+    AssertEq(Json.AsString(Service.ResolveWithin(root,"wang.toml")),root+"/wang.toml");
+    AssertEq(Json.Type(Service.Parse(Json.FromString("bad"))),"null");
+    const key=Json.FromString("workers");
+    const slot=Service.WithValue("workers",Json.FromI64(1));
+    Assert(Json.AsBool(Service.Acquire(slot)));
+    Assert(!Json.AsBool(Service.Acquire(slot)));
+    Assert(Json.AsBool(Service.Release(key)));
     Io.Println("service ok");
 }
